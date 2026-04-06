@@ -1,141 +1,381 @@
 import streamlit as st
 import json
 from datetime import datetime
-import sys
-import os
 
-# ---------------- DATA ----------------
-version_float = 1.1
+# -------- REQUIRED VARIABLE TYPES --------
+version_float = 1.0
 
+# -------- QUESTIONS --------
 questions = [
-    {"q": "How often do you feel overwhelmed by your responsibilities?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How well do you sleep at night?",
-     "opts": [("Very well",0),("Fairly well",1),("Occasionally restless",2),("Often restless",3),("Very poorly",4)]},
-    {"q": "How often do you feel anxious about your academic performance?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How would you rate your ability to concentrate on studies?",
-     "opts": [("Excellent",0),("Good",1),("Fair",2),("Poor",3),("Very poor",4)]},
-    {"q": "How often do you feel isolated from peers?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How satisfied are you with your social life?",
-     "opts": [("Very satisfied",0),("Satisfied",1),("Neutral",2),("Dissatisfied",3),("Very dissatisfied",4)]},
-    {"q": "How often do you experience physical symptoms of stress (headaches, fatigue)?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How well do you manage your time?",
-     "opts": [("Very well",0),("Well",1),("Adequately",2),("Poorly",3),("Very poorly",4)]},
-    {"q": "How often do you feel pressure to meet deadlines?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How would you rate your overall mental well-being?",
-     "opts": [("Excellent",0),("Good",1),("Fair",2),("Poor",3),("Very poor",4)]},
-    {"q": "How often do you engage in relaxation activities?",
-     "opts": [("Daily",0),("Several times a week",1),("Weekly",2),("Rarely",3),("Never",4)]},
-    {"q": "How supported do you feel by your instructors?",
-     "opts": [("Very supported",0),("Supported",1),("Neutral",2),("Unsupported",3),("Very unsupported",4)]},
-    {"q": "How often do you worry about your future career?",
-     "opts": [("Never",0),("Rarely",1),("Sometimes",2),("Often",3),("Always",4)]},
-    {"q": "How would you rate your financial stress level?",
-     "opts": [("None",0),("Mild",1),("Moderate",2),("High",3),("Severe",4)]},
-    {"q": "How often do you feel optimistic about your academic journey?",
-     "opts": [("Always",0),("Often",1),("Sometimes",2),("Rarely",3),("Never",4)]}
+    {
+        "q": "Do you use digital flashcard tools (e.g., Anki, Quizlet) as part of your regular study strategy?",
+        "opts": [
+            ("Never use them", 0),
+            ("Rarely use them", 1),
+            ("Occasionally use them", 2),
+            ("Regularly use them", 3),
+            ("Always use them", 4)
+        ]
+    },
+    {
+        "q": "When did you first begin using digital flashcard tools?",
+        "opts": [
+            ("Before entering university", 0),
+            ("During my first year", 1),
+            ("During my second year", 2),
+            ("During my third year or later", 3),
+            ("I have not used them", 4)
+        ]
+    },
+    {
+        "q": "How often do you use flashcards during an active study period for an upcoming exam?",
+        "opts": [
+            ("Every day", 4),
+            ("5-6 days per week", 3),
+            ("3-4 days per week", 2),
+            ("1-2 days per week", 1),
+            ("Only the day before the exam", 0)
+        ]
+    },
+    {
+        "q": "After an exam is completed, do you continue reviewing the same flashcard deck?",
+        "opts": [
+            ("Yes, I maintain consistent daily reviews", 4),
+            ("Sometimes, for subjects that build on prior material", 3),
+            ("Rarely", 2),
+            ("Never - I stop reviewing after each exam", 1),
+            ("Not applicable", 0)
+        ]
+    },
+    {
+        "q": "When reviewing a flashcard, which best describes your typical approach?",
+        "opts": [
+            ("I actively recall the answer before flipping the card", 4),
+            ("I try to recall but often peek quickly", 3),
+            ("I read both sides simultaneously", 2),
+            ("I click through cards quickly and read", 1),
+            ("No consistent strategy", 0)
+        ]
+    },
+    {
+        "q": "Which style of flashcard do you prefer when studying?",
+        "opts": [
+            ("Cloze deletion / fill-in-the-blank", 4),
+            ("Basic question-and-answer", 3),
+            ("Image occlusion (hidden image regions)", 2),
+            ("Mixed styles", 1),
+            ("No preference / never used", 0)
+        ]
+    },
+    {
+        "q": "Which type of flashcard decks do you primarily use?",
+        "opts": [
+            ("I create my own cards from lecture notes", 4),
+            ("Mix of self-made and pre-made decks", 3),
+            ("Mostly pre-made decks from classmates", 2),
+            ("Entirely downloaded online decks", 1),
+            ("I do not use flashcard decks", 0)
+        ]
+    },
+    {
+        "q": "What percentage of your total study time do flashcards represent?",
+        "opts": [
+            ("More than 60%", 4),
+            ("40-60%", 3),
+            ("20-40%", 2),
+            ("Less than 20%", 1),
+            ("I do not use flashcards", 0)
+        ]
+    },
+    {
+        "q": "To what extent do you agree that flashcard-based active recall contributes to your academic success?",
+        "opts": [
+            ("Strongly Agree", 4),
+            ("Agree", 3),
+            ("Neutral", 2),
+            ("Disagree", 1),
+            ("Strongly Disagree", 0)
+        ]
+    },
+    {
+        "q": "How does completing your scheduled flashcard reviews affect your confidence before an exam?",
+        "opts": [
+            ("Large increase in confidence", 4),
+            ("Moderate increase in confidence", 3),
+            ("No noticeable change", 2),
+            ("Slight decrease (feel overwhelmed)", 1),
+            ("I do not use scheduled reviews", 0)
+        ]
+    },
+    {
+        "q": "How often do you feel accomplished after completing your daily flashcard reviews?",
+        "opts": [
+            ("Always", 4),
+            ("Often", 3),
+            ("Sometimes", 2),
+            ("Rarely", 1),
+            ("Never", 0)
+        ]
+    },
+    {
+        "q": "How often do you feel anxious or frustrated when you miss your scheduled flashcard reviews?",
+        "opts": [
+            ("Always", 4),
+            ("Often", 3),
+            ("Sometimes", 2),
+            ("Rarely", 1),
+            ("Never", 0)
+        ]
+    },
+    {
+        "q": "I use flashcards while engaged in other daily activities (commuting, exercising, eating).",
+        "opts": [
+            ("Always", 4),
+            ("Often", 3),
+            ("Sometimes", 2),
+            ("Rarely", 1),
+            ("Never", 0)
+        ]
+    },
+    {
+        "q": "Have you lost sleep in order to complete flashcard reviews before an exam?",
+        "opts": [
+            ("Always", 4),
+            ("Often", 3),
+            ("Sometimes", 2),
+            ("Rarely", 1),
+            ("Never", 0)
+        ]
+    },
+    {
+        "q": "Following your studies, how likely are you to continue using flashcard-based active recall?",
+        "opts": [
+            ("Very likely", 4),
+            ("Somewhat likely", 3),
+            ("Unsure", 2),
+            ("Unlikely", 1),
+            ("Very unlikely", 0)
+        ]
+    }
 ]
 
-psych_states = {
-    "Very Low Stress": (0, 15),
-    "Low Stress": (16, 30),
-    "Moderate Stress": (31, 45),
-    "High Stress": (46, 60),
-    "Very High Stress": (61, 75),
-    "Severe Stress": (76, 90),
-    "Critical State": (91, 200)
+# -------- ACTIVE RECALL STATES --------
+recall_states = {
+    "Minimal Engagement":        (0,  9),
+    "Low Engagement":            (10, 19),
+    "Below Average Engagement":  (20, 29),
+    "Moderate Engagement":       (30, 39),
+    "Average Engagement":        (40, 44),
+    "Above Average Engagement":  (45, 49),
+    "Good Active Recall":        (50, 54),
+    "High Active Recall":        (55, 57),
+    "Very High Active Recall":   (58, 59),
+    "Exceptional Active Recall": (60, 60)
 }
 
-# ---------------- HELPERS ----------------
+# -------- HELPERS --------
 def validate_name(name: str) -> bool:
-    return len(name.strip()) > 0 and not any(c.isdigit() for c in name)
+    return name.strip() != "" and not any(c.isdigit() for c in name)
 
 def validate_dob(dob: str) -> bool:
     try:
         datetime.strptime(dob, "%Y-%m-%d")
         return True
-    except:
+    except Exception:
         return False
 
 def interpret_score(score: int) -> str:
-    for state, (low, high) in psych_states.items():
+    for state, (low, high) in recall_states.items():
         if low <= score <= high:
             return state
     return "Unknown"
 
-def save_json(filename: str, data: dict):
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+# -------- SESSION STATE INIT --------
+def init_state():
+    defaults = {
+        "page": "menu",           # menu | info | survey | results
+        "name": "",
+        "surname": "",
+        "dob": "",
+        "student_id": "",
+        "institution": "",
+        "q_index": 0,
+        "total_score": 0,
+        "answers": [],
+        "record": {},
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
 
-# ---------------- STREAMLIT APP ----------------
-st.set_page_config(page_title="Student Psychological Survey")
-st.title("📝 Student Psychological Survey")
+init_state()
 
-st.info("Please fill out your details and answer all questions honestly.")
+# -------- PAGE: MAIN MENU --------
+def page_menu():
+    st.title("📇 Flashcard Usage & Active Recall Survey")
+    st.markdown("---")
+    st.markdown("Welcome! This survey measures how you use digital flashcard tools and active recall in your studies.")
+    st.markdown("")
 
-# --- User Info ---
-name = st.text_input("Given Name")
-surname = st.text_input("Surname")
-dob = st.text_input("Date of Birth (YYYY-MM-DD)")
-sid = st.text_input("Student ID (digits only)")
+    if st.button("▶️  Start Survey", use_container_width=True):
+        # Reset survey state
+        st.session_state.q_index = 0
+        st.session_state.total_score = 0
+        st.session_state.answers = []
+        st.session_state.page = "info"
+        st.rerun()
 
-# --- Start Survey ---
-if st.button("Start Survey"):
+# -------- PAGE: USER INFO --------
+def page_info():
+    st.title("📋 Your Details")
+    st.markdown("Please fill in the information below before starting the survey.")
+    st.markdown("---")
 
-    # Validate inputs
-    errors = []
-    if not validate_name(name):
-        errors.append("Invalid given name.")
-    if not validate_name(surname):
-        errors.append("Invalid surname.")
-    if not validate_dob(dob):
-        errors.append("Invalid date of birth format. Use YYYY-MM-DD.")
-    if not sid.isdigit():
-        errors.append("Student ID must be digits only.")
+    name      = st.text_input("Given Name", value=st.session_state.name)
+    surname   = st.text_input("Surname", value=st.session_state.surname)
+    dob       = st.text_input("Date of Birth (YYYY-MM-DD)", value=st.session_state.dob,
+                               placeholder="e.g. 2001-05-14")
+    sid       = st.text_input("Student ID (digits only)", value=st.session_state.student_id)
+    inst      = st.selectbox("Institution", [
+        "",
+        "UCLA – Los Angeles, CA",
+        "UIUC – Urbana-Champaign, IL",
+        "UNC-CH – Chapel Hill, NC",
+        "UA – Tucson, AZ",
+        "Other"
+    ], index=0)
 
-    if errors:
-        for e in errors:
-            st.error(e)
-    else:
-        st.success("All inputs are valid. Proceed to answer the questions below.")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("← Back", use_container_width=True):
+            st.session_state.page = "menu"
+            st.rerun()
+    with col2:
+        if st.button("Start Survey →", use_container_width=True):
+            # Validate
+            error = None
+            if not validate_name(name):
+                error = "❌ Invalid given name. Names must not contain numbers."
+            elif not validate_name(surname):
+                error = "❌ Invalid surname. Names must not contain numbers."
+            elif not validate_dob(dob):
+                error = "❌ Invalid date of birth. Use format YYYY-MM-DD (e.g. 2001-05-14)."
+            elif not sid.isdigit():
+                error = "❌ Student ID must contain digits only."
+            elif not inst:
+                error = "❌ Please select your institution."
 
-        total_score = 0
-        answers = []
+            if error:
+                st.error(error)
+            else:
+                st.session_state.name        = name
+                st.session_state.surname     = surname
+                st.session_state.dob         = dob
+                st.session_state.student_id  = sid
+                st.session_state.institution = inst
+                st.session_state.q_index     = 0
+                st.session_state.total_score = 0
+                st.session_state.answers     = []
+                st.session_state.page        = "survey"
+                st.rerun()
 
-        for idx, q in enumerate(questions):
-            opt_labels = [opt[0] for opt in q["opts"]]
-            choice = st.selectbox(f"Q{idx+1}. {q['q']}", opt_labels, key=f"q{idx}")
+# -------- PAGE: SURVEY --------
+def page_survey():
+    idx       = st.session_state.q_index
+    total_qs  = len(questions)
+    q         = questions[idx]
+
+    st.title("📝 Flashcard Survey")
+    progress = (idx) / total_qs
+    st.progress(progress, text=f"Question {idx + 1} of {total_qs}")
+    st.markdown("---")
+
+    st.markdown(f"### {q['q']}")
+    st.markdown("")
+
+    opt_labels = [opt[0] for opt in q["opts"]]
+    choice = st.radio("Select your answer:", opt_labels, index=None, key=f"q_{idx}")
+
+    st.markdown("")
+    if st.button("Next →", use_container_width=True):
+        if choice is None:
+            st.error("❌ Please select an option before continuing.")
+        else:
+            # Find the score for the chosen option
             score = next(score for label, score in q["opts"] if label == choice)
-            total_score += score
-            answers.append({
-                "question": q["q"],
+            st.session_state.total_score += score
+            st.session_state.answers.append({
+                "question":        q["q"],
                 "selected_option": choice,
-                "score": score
+                "score":           score
             })
+            st.session_state.q_index += 1
 
-        status = interpret_score(total_score)
+            if st.session_state.q_index >= total_qs:
+                # Build record
+                st.session_state.record = {
+                    "name":        st.session_state.name,
+                    "surname":     st.session_state.surname,
+                    "dob":         st.session_state.dob,
+                    "student_id":  st.session_state.student_id,
+                    "institution": st.session_state.institution,
+                    "version":     version_float,
+                    "total_score": st.session_state.total_score,
+                    "result":      interpret_score(st.session_state.total_score),
+                    "answers":     st.session_state.answers
+                }
+                st.session_state.page = "results"
 
-        st.markdown(f"## ✅ Your Result: {status}")
-        st.markdown(f"**Total Score:** {total_score}")
+            st.rerun()
 
-        # Save results to JSON
-        record = {
-            "name": name,
-            "surname": surname,
-            "dob": dob,
-            "student_id": sid,
-            "total_score": total_score,
-            "result": status,
-            "answers": answers,
-            "version": version_float
-        }
+# -------- PAGE: RESULTS --------
+def page_results():
+    record = st.session_state.record
+    score  = record["total_score"]
+    level  = record["result"]
+    max_score = len(questions) * 4   # 60
 
-        json_filename = f"{sid}_result.json"
-        save_json(json_filename, record)
+    st.title("🎉 Survey Complete!")
+    st.markdown("---")
 
-        st.success(f"Your results are saved as {json_filename}")
-        st.download_button("Download your result JSON", json.dumps(record, indent=2), file_name=json_filename)
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric("Total Score", f"{score} / {max_score}")
+    with col2:
+        st.metric("Recall Level", level)
+
+    st.info("ℹ️ Higher score = more frequent & effective active recall use.")
+    st.markdown("---")
+
+    # Show answer breakdown
+    with st.expander("📊 View detailed answer breakdown"):
+        for i, ans in enumerate(record["answers"], 1):
+            st.markdown(f"**Q{i}:** {ans['question']}")
+            st.markdown(f"→ *{ans['selected_option']}* &nbsp;&nbsp; *(score: {ans['score']})*")
+            st.markdown("")
+
+    # Download result as JSON
+    json_str = json.dumps(record, indent=2, ensure_ascii=False)
+    st.download_button(
+        label="💾 Download Result (JSON)",
+        data=json_str,
+        file_name=f"result_{record['student_id']}.json",
+        mime="application/json",
+        use_container_width=True
+    )
+
+    if st.button("🏠 Back to Main Menu", use_container_width=True):
+        st.session_state.page = "menu"
+        st.rerun()
+
+# -------- ROUTER --------
+page = st.session_state.page
+
+if page == "menu":
+    page_menu()
+elif page == "info":
+    page_info()
+elif page == "survey":
+    page_survey()
+elif page == "results":
+    page_results()
